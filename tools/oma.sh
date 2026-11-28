@@ -97,6 +97,9 @@ next)
     QUEUE_MODE=1
     git ls-remote origin 'refs/heads/oma/*' 2>/dev/null | sed 's#.*refs/heads/oma/##' > "$STATE/remote_oma.txt" || true
   fi
+  # During a live event the desk answers every request, even one by name, with the event's problem or one of its steps;
+  # event=0 opts out (join.txt). A queue asks for its own problems by name, so it opts out; so does OMA_NO_EVENT.
+  { [ -n "$QUEUE_MODE" ] || [ -n "${OMA_NO_EVENT:-}" ]; } && Q="$Q&event=0"
   pick_from_queue() {
     python3 -I - "$OMA_QUEUE" "$LINKS" "${OMA_SKIP:-$STATE/skip.txt}" "$STATE/remote_oma.txt" "$ROOT" <<'PYQ'
 import glob, os, random, re, sys
